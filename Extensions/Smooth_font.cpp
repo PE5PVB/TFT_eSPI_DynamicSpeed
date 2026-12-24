@@ -178,6 +178,14 @@ void TFT_eSPI::loadMetrics(void)
     gBitmap   = (uint32_t*)malloc( gFont.gCount * 4); // seek pointer to glyph bitmap in the file
   }
 
+  // Out of memory (e.g. a small heap with WiFi on): the loop below would write through a null pointer.
+  // The font is not loaded then, and the built-in font stays in use.
+  if (!gUnicode || !gHeight || !gWidth || !gxAdvance || !gdY || !gdX || !gBitmap) {
+    unloadFont();
+    gFont.gCount = 0;
+    return;
+  }
+
 #ifdef SHOW_ASCENT_DESCENT
   Serial.print("ascent  = "); Serial.println(gFont.ascent);
   Serial.print("descent = "); Serial.println(gFont.descent);
